@@ -6,7 +6,8 @@
 - [x] Run the original and corrected readers through the checker. Save text, JSON and a readable comparison.
 - [x] Build the read-only C client on the host and test its QPP file handling with controlled inputs.
   - Dec 12 passed 12 host tests including metadata round trips, invalid values and size checks.
-- [ ] Verify through a clean checkout.
+- [x] Verify through a clean checkout.
+  - Dec 12 downloaded fresh catalogs, built the host client, ran the README and codelab host steps, and reproduced identical report HTML. Chromium checks passed at 375, 768, 980 and 1280 pixels.
 - [ ] Boot QNX 8.0 in QEMU with KVM and run a qcc hello program.
 - [ ] Verify the reader with a running QPP service and capture target evidence.
 - [ ] Complete the codelab, submission text and video plan after the target run.

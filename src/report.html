@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SignalFit • Vehicle compatibility report</title>
+<style>
+:root{--ink:#122f35;--muted:#51666a;--paper:#f6f7f2;--line:#d5dfda;--green:#006753;--red:#ab361f}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{width:min(1140px,93%);margin:auto;padding:24px 0 36px}header,.between,nav,aside,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--line);padding-bottom:15px}
+.brand{display:flex;align-items:center;font-size:20px;font-weight:750;letter-spacing:-.7px;gap:10px}
+.eyebrow,small,th{font:600 11px/1.45 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+button{font:inherit;font-weight:600;cursor:pointer;color:inherit;background:none;border:0;border-radius:8px;padding:9px 15px}
+button:hover{background:#e5eee8}button:focus-visible{outline:3px solid #2084cb;outline-offset:2px}
+h1{font-size:clamp(27px,3.2vw,42px);line-height:1.1;margin:26px 0 10px;letter-spacing:-.045em}
+h2{font-size:23px;line-height:1.25;margin:6px 0 8px;letter-spacing:-.65px}
+p{margin:0;color:var(--muted)}.switch{display:flex;padding:4px;background:#e6ece5;border-radius:11px;flex-shrink:0}
+.switch [aria-pressed=true]{background:white;box-shadow:0 1px 4px #122f351f}
+#profiles{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:22px 0 15px}
+#profiles button{text-align:left;padding:12px 14px;background:white;border:1px solid var(--line);border-radius:12px}
+#profiles button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ink);border-color:var(--ink);background:#eef4ef}
+#profiles button:hover{border-color:var(--ink)}
+.status{font:700 11px ui-monospace,monospace;letter-spacing:.03em;padding:5px 8px;border-radius:5px;white-space:nowrap}
+.pass{color:var(--green);background:#dbf5e7}.fail{color:var(--red);background:#ffebe2}
+#profiles span:first-child{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#profiles em{display:block;font-weight:450;font-size:13px;color:var(--muted);font-style:normal;margin-top:6px}
+.layout{display:grid;grid-template-columns:30% 1fr;gap:15px}
+figure{margin:0;background:#10373c;color:white;border-radius:16px;padding:22px 24px;display:flex;flex-direction:column}
+figure small{color:#aad9ce}figure p{color:#e1edeb;font-size:14px}figure svg{margin:8px auto;display:block;height:235px;max-width:100%;flex:1}
+article{background:white;border:1px solid var(--line);border-radius:16px;min-width:0}
+article>.between{padding:19px 21px 14px}article small{color:var(--muted)}
+section{padding:13px 21px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center}
+section b{font-size:15px}code{font:12px/1.55 ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}
+section p,section code{grid-column:1/-1}section p{color:var(--red);font-size:14px;margin-top:4px}
+aside{margin:14px 0;padding:16px 20px;background:#e8eee7;border-radius:10px;font-size:14px}
+aside button{background:var(--ink);color:white;flex-shrink:0}aside button:hover{background:var(--green)}
+footer{align-items:flex-start;color:var(--muted);font-size:12px;margin:16px 2px}footer p{max-width:750px}footer button{padding:0;text-decoration:underline}
+@media(max-width:940px){#profiles span:first-child{flex-wrap:wrap}#profiles em{font-size:12px}#profiles button{padding:10px}.layout{grid-template-columns:32% 1fr}figure{padding:18px}nav{align-items:start;flex-direction:column}}
+@media(max-width:680px){main{width:92%;padding-top:12px}header .eyebrow{font-size:9px;text-align:right}.layout{display:block}figure{display:grid;grid-template-columns:42% 1fr;column-gap:10px;margin-bottom:12px;align-items:center}figure svg{grid-row:1/4;grid-column:1;height:156px}figure h2{font-size:18px}figure p{font-size:12px}#profiles{display:flex;flex-wrap:wrap;gap:5px;margin:13px 0}#profiles button{flex:1 1 100px;padding:7px;font-size:13px}#profiles em{font-size:11px}article>.between,section{padding:13px}aside,footer{flex-direction:column;align-items:start}h2{font-size:19px}.status{font-size:10px;padding:4px}.switch button{padding:8px 12px}}
+</style>
+<main>
+<header><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#10373c"/><path d="M5 17h5l3-9 5 16 3-10 2 3h4" fill="none" stroke="#aff1ca" stroke-width="2.4" stroke-linejoin="round"/></svg>SignalFit</div>
+<span class="eyebrow">QNX 8.0 &nbsp; / &nbsp; Catalog analysis</span></header>
+<nav><div><h1>Will this dashboard read the right signals?</h1>
+<p>Choose a catalog and driving position. Compare the same four reads before and after the QPP fix.</p></div>
+<div class="switch" aria-label="Reader"><button id="original">Original</button><button id="qpp">QPP fix</button></div></nav>
+<div id="profiles" aria-label="Vehicle profiles"></div>
+<div class="layout" aria-live="polite">
+<figure>
+<small>Driver’s door &nbsp; / &nbsp; Front row</small>
+<h2 id="door"></h2>
+<svg viewBox="0 0 270 255" role="img" aria-label="Vehicle from above. Steering wheel marks the driver and the highlighted door is the app binding.">
+<g fill="#08282c"><rect x="47" y="45" width="176" height="42" rx="8"/><rect x="47" y="172" width="176" height="42" rx="8"/></g>
+<path d="M60 208V57Q60 9 99 8H171Q210 9 210 57V208Q210 245 175 245H95Q60 245 60 208Z" fill="#ccded7"/>
+<path d="M74 197V76Q74 44 98 42H172Q196 44 196 76V197Q196 217 173 217H97Q74 217 74 197Z" fill="#294b50"/>
+<path d="M79 76Q77 47 103 47H167Q193 47 191 76Z" fill="#7fa5a5"/>
+<g fill="#6a898b"><rect x="84" y="101" width="43" height="40" rx="10"/><rect x="143" y="101" width="43" height="40" rx="10"/><rect x="84" y="152" width="102" height="43" rx="10"/></g>
+<g stroke-width="10" stroke-linecap="round" stroke="#8ca8a4"><path id="left" d="M66 85v48"/><path id="right" d="M204 85v48"/></g>
+<g id="wheel" stroke="#b4ffd9" stroke-width="4" fill="#12333b"><circle r="15"/><path d="M-14 -3L0 2L14 -3M0 1V14" fill="none"/></g>
+<g font-family="monospace" font-size="11" text-anchor="middle" fill="#cfdfdb"><text x="26" y="113">LEFT</text><text x="244" y="113">RIGHT</text><text x="135" y="30" fill="#12333b" letter-spacing="2">FRONT</text></g>
+</svg>
+<p id="explain"></p></figure>
+<article><div class="between"><div><small id="which"></small><h2 id="title"></h2></div><span id="total" class="status"></span></div>
+<div id="results"></div></article>
+</div>
+<aside><div><b id="headline"></b><p id="advice"></p></div><button id="compare"></button></aside>
+<footer><p id="source"></p><button id="save">Save selected check as JSON</button></footer>
+</main>
+<script>
+const profiles = /*RESULTS*/;
+const id = key => document.getElementById(key);
+const titles = {driver_door:'Driver’s door',left_temperature:'Front left temperature',trip_distance:'Trip distance',speed:'Speed'};
+let selected = 2, variant = 'original';
+function choose(i) { selected=i; render(); }
+function change(key) { variant=key; render(); }
+function add(parent,tag,text,css='') {
+  const node=document.createElement(tag);
+  node.textContent=text; node.className=css; parent.append(node);
+  return node;
+}
+profiles.forEach((p,i)=>{
+  const button=add(id('profiles'),'button','');
+  button.onclick=()=>choose(i);
+});
+function current(){return profiles[selected].variants[variant]}
+function render(){
+  const run=current(), profile=profiles[selected], fixed=variant==='qpp';
+  for (const key of ['original','qpp']) id(key).setAttribute('aria-pressed',key===variant);
+  profiles.forEach((p,i)=>{
+    const button=id('profiles').children[i], pass=p.variants[variant].passed;
+    button.setAttribute('aria-pressed',i===selected); button.replaceChildren();
+    const line=add(button,'span',p.label);
+    add(line,'span',pass?'PASS':'FAIL','status '+(pass?'pass':'fail'));
+    add(button,'em',p.side==='right'?'Right-hand drive':'Left-hand drive');
+  });
+  const door=run.rows.find(r=>r.name==='driver_door'), found=!!door.actual, correct=!door.issues.length;
+  const side=door.resolved?.includes('/Right/')?'right':'left';
+  id('wheel').setAttribute('transform','translate('+(run.driver==='right'?164:106)+' 88)');
+  for(const d of ['left','right']) id(d).setAttribute('stroke',found&&side===d?(correct?'#68efb4':'#ff9968'):'#8ca8a4');
+  id('door').textContent=!found?'Path unavailable':correct?'Correct door':'Passenger door selected';
+  id('explain').textContent=!found?'This standard uses DriverSide and PassengerSide. Check the catalog before adapting the path.':
+    correct?'The reader selects the '+side+' door. The driver sits on that side in this profile.':
+    'The left signal exists and has the right type. It belongs to the passenger in this vehicle.';
+  id('which').textContent=profile.label+'   /   '+run.reader;
+  id('title').textContent=run.passed?'All '+run.rows.length+' reads match':run.failures+' of '+run.rows.length+' reads '+(run.failures===1?'needs':'need')+' attention';
+  id('total').textContent=run.passed?'PASS':'FAIL';id('total').className='status '+(run.passed?'pass':'fail');
+  id('results').replaceChildren();
+  for(const row of run.rows){
+    const section=add(id('results'),'section','');
+    add(section,'b',titles[row.name]||row.name);
+    const codes=row.issues.map(x=>x.code);
+    add(section,'span',codes.join(' + ')||'MATCH','status '+(codes.length?'fail':'pass'));
+    if(row.line) add(section,'code','L'+row.line+'  '+row.resolved+'  ·  '+row.datatype+' '+row.unit);
+    for(const issue of row.issues) add(section,'p',issue.message);
+  }
+  id('headline').textContent=fixed?'What changed':'What to try';
+  id('advice').textContent=fixed?'The reader resolves the door from the driver’s position and uses double for QPP temperature. Other catalogs may require their own changes.':
+    'Switch to the QPP fix. Check both driving positions, then see which assumptions still fail in VSS 6.1.';
+  id('compare').textContent=fixed?'Show original':'Apply QPP fix';
+  id('source').textContent=run.source+' · '+run.signals.toLocaleString('en-US')+' signals · SHA-256 '+run.sha256.slice(0,12)+'…  /  Host analysis of public catalogs and declared layouts. VSS profiles are reference comparisons. No vehicle or QNX runtime data.';
+}
+id('original').onclick=()=>change('original');
+id('qpp').onclick=()=>change('qpp');
+id('compare').onclick=()=>change(variant==='qpp'?'original':'qpp');
+id('save').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(current(),null,2)],{type:'application/json'}));
+  a.download='signalfit-'+variant+'-'+selected+'.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+render();
+</script></html>

@@ -1,0 +1,15 @@
+/build/
+/catalogs/
+*.qcow2
+*.ifs
+*.img
+*.vmdk
+__pycache__/
+*.py[cod]
+/qnx-setup-*
+*:Zone.Identifier
+/*.pdf
+/QNX-*.html
+/SignalFit.html
+/AGENTS.md
+/TASKS.md

@@ -1,0 +1,6 @@
+{
+  "driver_door": "Vehicle/Cabin/Door/Row1/{driver}/IsOpen",
+  "left_temperature": "Vehicle/Cabin/HVAC/Station/Row1/Left/Temperature",
+  "trip_distance": "Vehicle/TripMeterReading",
+  "speed": "Vehicle/Speed"
+}

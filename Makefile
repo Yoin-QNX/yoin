@@ -37,3 +37,8 @@ test: catalogs
 
 clean:
 	rm -rf build
+
+.PHONY: priority-probe
+priority-probe: check-sdk
+	mkdir -p build/x86_64
+	$(QCC) -V$(VARIANT) $(CFLAGS) -Werror -D_QNX_SOURCE research/priority/probe.c -o build/x86_64/probe

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After the reply · QNX scheduling experiment</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#132b3a;background:#f5f4ed;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1070px;margin:auto;padding:30px 25px}header,footer,.line{display:flex;justify-content:space-between;gap:12px;align-items:center}
+header{border-bottom:1px solid #c7cfcd;padding-bottom:16px}
+small,header,.eyebrow{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+h1{margin:24px 0 6px;font:normal clamp(32px,4.6vw,56px)/1.07 Georgia,serif;letter-spacing:-.045em}
+p{color:#455966;margin:0 0 14px}button{color:inherit;line-height:1.35;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;background:#fff;border:1px solid #c1cccb;border-radius:9px;text-align:left;padding:12px}
+button:hover{border-color:#0e505c}button[aria-pressed=true]{color:#fff;background:#143949;border-color:#143949}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:20px 0 12px}
+nav small{display:block;margin-bottom:6px;opacity:.8;font-size:11px}
+article{display:grid;grid-template-columns:1.9fr 1fr;border-radius:16px;background:white;border:1px solid #d2d9d6;overflow:hidden}
+section,aside{padding:24px}aside{color:#fff;background:#143949}aside small{color:#b5d5d3}aside p{color:#f2f5f5;font-size:15px}
+#count{font-size:48px;font-weight:700;letter-spacing:-2px;line-height:1.2;margin:5px 0}
+.bar{display:grid;grid-template-columns:128px 1fr 86px;gap:10px;align-items:center;margin:19px 0;font-size:14px}
+.bar strong{text-align:right;font-variant-numeric:tabular-nums}
+.track{height:14px;border-radius:3px;background:#ecf0ef;position:relative}
+.track i{height:100%;display:block;border-radius:3px;background:#13766b}
+.track i.late{background:#d94927}
+.track b{position:absolute;left:16.66667%;height:24px;top:-5px;border-left:1px dashed #50606a}
+#dots{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;margin:16px 0 6px}
+#dots i{height:16px;background:#83e4bd;border-radius:2px}#dots i.late{background:#ff9e7f}
+h2{font:600 19px/1.25 system-ui,sans-serif;margin:0 0 7px}
+.note,footer{font-size:13px;color:#4a6069}.note{margin:4px 0 0}
+#priority{color:#12665e}section p{font-size:14px}
+details{margin:20px 0;padding:16px 0;border-block:1px solid #ccd4d1}summary{font-weight:650;cursor:pointer}
+#more{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#more button{font-size:13px;padding:9px}
+a{color:#00695f}button:focus-visible,summary:focus-visible{outline:3px solid #3865bd}
+@media(max-width:760px){main{padding:18px 14px}article,nav{grid-template-columns:1fr 1fr}article{display:block}section,aside{padding:16px}
+.bar{grid-template-columns:1fr auto;gap:5px;margin:14px 0}.track{grid-column:1/3;grid-row:2}header,footer{flex-wrap:wrap;font-size:11px}nav small{font-size:10px}button{font-size:14px}}
+</style>
+<main>
+<header><span>QNX 8.0 &nbsp; / &nbsp; Scheduling lab</span><span>600 trials · QEMU / KVM</span></header>
+<h1>The reply was fast. Who had to wait?</h1>
+<p>A server replies, lowers its priority and finishes a calculation. Change the urgency of the next request to see what happens to a third thread waiting for CPU time.</p>
+<nav id="choices" aria-label="Scenarios"></nav>
+<article aria-live="polite">
+<section>
+<div class="line"><h2 id="case"></h2><small>Median · 50 trials</small></div>
+<div id="bars"></div>
+<p class="note">Each bar starts at zero. The dashed mark is a 1 ms test budget. The background calculation has no deadline here.</p>
+<hr style="border:0;border-top:1px solid #dce2df;margin:19px 0">
+<strong id="priority"></strong>
+<p id="work" class="note"></p>
+</section>
+<aside>
+<small>Other thread · priority 30</small>
+<div id="count"></div>
+<p>waits over 1 millisecond</p>
+<div id="dots"></div>
+<small>25 forward + 25 reverse</small>
+<p id="why" style="margin:16px 0 0"></p>
+</aside>
+</article>
+<details open><summary>Explore the other eight cases</summary>
+<div id="more"></div>
+<p class="note">Try the same server with a caller at 29, then 30. Both threads use FIFO scheduling. The other thread can interrupt a running thread with a lower priority.</p></details>
+<footer><span>Guest measurements from a controlled workload. Times depend on the VM.</span>
+<a href="https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.sys_arch/topic/ipc_Server_boost.html">How QNX server boost works ↗</a></footer>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const scenarios=[
+ ['reset31','One caller','Reset priority','The server returns to priority 10. The waiting thread at 30 can run ahead of the calculation.'],
+ ['quiet31','Second caller · 29','Ordinary request','The next request raises the busy server to 29. The thread at 30 can still interrupt it. Check how long the second caller waits.'],
+ ['burst31','Second caller · 32','Urgent request','QNX boosts the busy server back up to 32. The calculation runs ahead of the thread at 30, even before the server accepts the second request.'],
+ ['offload31','Second caller · 32','Separate worker','A worker runs the calculation at 10. The server can accept the urgent request while the other thread gets CPU time.'],
+ ['before31','', 'Compute first','The caller waits for the entire calculation. The other thread is released only after the reply.'],
+ ...[28,29,30,31,32].map(n=>['after'+n,'','Reply first · '+n,'The server keeps priority '+n+' after replying. '+(n<30?'The thread at 30 can interrupt it.':'The running server has equal or higher FIFO priority than the thread at 30.')]),
+ ['worker31','','Worker · one caller','A dedicated worker performs the same calculation at priority 10.'],
+ ['fixed31','','Fixed channel','This channel disables priority inheritance. Check the cost to the first caller.']
+];
+const inputs=[];
+function select([key,label,name,why]){
+  const r=data[key],fmt=n=>n.toFixed(3)+' ms';
+  for(const [k,b] of inputs)b.setAttribute('aria-pressed',String(k===key));
+  el('case').textContent=name;
+  el('why').textContent=why;
+  el('count').textContent=r.waits.filter(v=>v>1).length+' / 50';
+  el('count').style.color=r.waits.some(v=>v>1)?'#ffac92':'#83e4bd';
+  el('bars').replaceChildren();
+  for(const [title,value] of [['First reply',r.reply_ns],['Second reply',r.second_ns],['Other thread',r.probe_ns]]){
+    const row=document.createElement('div');
+    row.className='bar';
+    row.innerHTML='<span>'+title+'</span><div class="track"><i></i><b></b></div><strong>'+(value?fmt(value):'—')+'</strong>';
+    const bar=row.querySelector('i');
+    bar.style.width=Math.min(100,value/6*100)+'%';
+    if(value>1)bar.className='late';
+    el('bars').append(row);
+  }
+  el('dots').replaceChildren();
+  r.waits.forEach((v,i)=>{const x=document.createElement('i');x.className=v>1?'late':'';x.title='Trial '+(i+1)+' · '+fmt(v);el('dots').append(x)});
+  el('priority').textContent='Sampled priority of the calculation thread · '+Object.entries(r.priority).map(([p,n])=>p+' ('+n+'/50)').join(', ');
+  el('work').textContent='Median calculation finish '+fmt(r.work_end_ns)+' from first send. The other thread’s wait starts at its release, a median '+fmt(r.release_gap_ns)+' after the first reply.';
+}
+scenarios.forEach((item,i)=>{
+ const b=document.createElement('button');
+ if(item[1]){let n=document.createElement('small');n.textContent=item[1];b.append(n)}
+ b.append(item[2]); b.onclick=()=>select(item);
+ inputs.push([item[0],b]);el(i<4?'choices':'more').append(b);
+});
+select(scenarios[2]);
+</script></html>

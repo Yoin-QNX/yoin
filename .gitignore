@@ -15,3 +15,23 @@ __pycache__/
 /TASKS.md
 /SIGNALFIT-REVIEW.md
 /AFTER-THE-REPLY-REVIEW.md
+
+# Local video production files and recording notes
+Yoin-recording/
+[Vv]ideo/
+[Vv]ideos/
+/docs/**/*[Vv][Ii][Dd][Ee][Oo]*
+/docs/**/*[Nn][Aa][Rr][Rr][Aa][Tt][Ii][Oo][Nn]*
+Yoin-takes.txt
+Yoin-thumbnail.*
+*.[Mm][Pp]4
+*.[Mm][Oo][Vv]
+*.[Mm][Kk][Vv]
+*.[Ww][Ee][Bb][Mm]
+*.[Mm]4[Vv]
+*.[Aa][Vv][Ii]
+*.[Mm][Pp]3
+*.[Ww][Aa][Vv]
+*.[Mm]4[Aa]
+*.[Ss][Rr][Tt]
+*.[Vv][Tt][Tt]

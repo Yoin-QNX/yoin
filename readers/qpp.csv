@@ -1,5 +1,0 @@
-name,path,datatype,unit
-driver_door,Vehicle/Cabin/Door/Row1/{driver}/IsOpen,boolean,
-left_temperature,Vehicle/Cabin/HVAC/Station/Row1/Left/Temperature,double,celsius
-trip_distance,Vehicle/TripMeterReading,float,km
-speed,Vehicle/Speed,float,km/h

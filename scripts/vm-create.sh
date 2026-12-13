@@ -1,21 +1,27 @@
 #!/bin/sh
-# Build in a dedicated directory outside the checkout.
+# Create an isolated two-core image. Add the local manual sample only for tests.
 set -eu
 cd "$(dirname "$0")/.."
 make all
-vm=${QNX_VM_DIR:-"$HOME/qnx-vm"}
-mkdir -p "$vm"
+bins="afterreply crc-service"
+if [ "${1:-}" = "--test" ]; then
+    scripts/sdk-sample.sh
+    bins="$bins sdk-sample"
+fi
 repo=$PWD
+vm=${QNX_VM_DIR:-"$HOME/afterreply-vm"}
+mkdir -p "$vm"
 cd "$vm"
-set -- --type=qemu --arch=x86_64 --cpu=2 --ram=1024M --hostname=signalfit --ssh-ident=none --noprompt
+set -- --type=qemu --arch=x86_64 --cpu=2 --ram=1024M --hostname=afterreply --ssh-ident=none --noprompt
 if [ ! -f local/options ]; then
     mkqnximage "$@"
 fi
-for name in hello fl-reader; do
+snippet=local/snippets/system_files.custom
+# Preserve other user additions when refreshing the generated entries.
+sed -E '/^\[perms=555\] bin\/(crc-service|afterreply|sdk-sample)=local\//d' "$snippet" > "$snippet.tmp"
+for name in $bins; do
     cp "$repo/build/x86_64/$name" "local/$name"
-    entry="[perms=555] bin/$name=local/$name"
-    if ! grep -Fqx "$entry" local/snippets/system_files.custom; then
-        printf '%s\n' "$entry" >> local/snippets/system_files.custom
-    fi
+    echo "[perms=555] bin/$name=local/$name" >> "$snippet.tmp"
 done
+mv "$snippet.tmp" "$snippet"
 mkqnximage "$@" --build

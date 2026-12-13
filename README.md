@@ -1,91 +1,78 @@
-# SignalFit
+# After the Reply
 
-Will your dashboard still read the driver’s door when the steering wheel moves to the other side?
+**The reply got 34× faster. Another thread waited 3.86 ms.**
 
-A dashboard can read a perfectly valid signal and show the wrong answer. On a right-hand-drive car, the left front door belongs to the passenger. A type checker will happily accept that boolean.
+After the Reply is a QNX 8.0 command-line checker for the cost of work that happens after a service answers. It sends a request to a named service, wakes a probe thread on the service CPU and measures how long the probe takes to run. Then it repeats the test with a second caller at different priorities.
 
-SignalFit checks a reader’s signal paths, binary types and units against a QNX POSIX PubSub (QPP) catalog. A separate requirements file says which door the dashboard means. You supply the driver’s side for the vehicle being built. A passing check generates the bindings consumed by a read-only C11 client.
+An engineer reviewing a performance change can test the existing service binary from a separate process. The checker owns the clocks, the probe, the workload and the verdict.
 
-## See it in a minute
+## See the result
 
-On a Linux host with Python 3.10+, Make, curl, sha256sum and a C11 compiler, run from the project root.
-
-```sh
-make demo
-make test
-make host
-```
-
-The first run downloads four public catalogs and checks their SHA-256 digests. Later runs reuse verified copies. Open **build/report.html** in a browser. The standalone report starts with the original reader and the right-hand-drive QPP profile. Select **Apply QPP fix**, then try both QPP profiles. **build/report.json** contains the checks, source hashes and CSV line numbers.
-
-The two reader definitions are hand-written. The checker works the same way with a CSV supplied by a coding agent. It checks the declared reads and does not inspect arbitrary source code or estimate model error rates.
-
-## Check a build
-
-```sh
-./signalfit.py readers/original.csv catalogs/qpp.json --driver right --intent readers/dashboard.json
-```
-
-The original reader exits with status 1. The two findings from the pinned QPP catalog are
+With Python 3.10+ and Make, run `make report` and open `build/report.html` locally. This validates the [captured QNX measurements](docs/evidence/) and builds a self-contained interactive report. Select **Reset priority** at 29, then 30.
 
 ```text
-INTENT  Expected Vehicle/Cabin/Door/Row1/Right/IsOpen for driver_door.
-TYPE  Reader expects int8 (1 byte). Source declares double (8 bytes).
+After the Reply  |  QNX 8.0  |  Probe P30  |  1000 us budget
+First pair: medians without a second caller. Grid: late probes per 10 trials.
+Service             Reply us   Probe us   none   28   29   30   31   32  Exit
+reply-after-work      3881.7       79.7      0    0    0    0    0    0     0
+reply-first            114.7     3860.1     10   10   10   10   10   10     1
+reset                   95.8       29.9      0    0    0   10   10   10     1
+worker                  82.3       28.1      0    0    0    0    0    0     0
+240 independently checked CRCs
 ```
 
-The corrected [reader](readers/qpp.csv) uses `{driver}` for the door and `double` for the temperature. The left temperature setting stays on the left in both layouts.
+Every job computes a CRC-32 over 512 KiB. Moving the calculation after the acknowledgment cut the one-caller median reply from 3.882 ms to 0.115 ms. Meanwhile the probe's median wait rose from 0.080 ms to 3.860 ms. All checksums matched. [Guest console output](docs/evidence/console.txt) · [How the timing works](docs/METHOD.md)
 
-```sh
-./signalfit.py readers/qpp.csv catalogs/qpp.json --driver right --intent readers/dashboard.json --format json
-```
+## Run it on QNX
 
-For CI, run the checker directly. Exit 0 means every requested check matched, 1 means at least one mismatch or unverified read, and 2 means a usage or input error. With `--format header`, a failed check emits diagnostics to stderr and no C bindings. `make demo` compares passing and failing cases together.
+Tested with QNX SDP 8.0.6, `qcc -Vgcc_ntox86_64`, QNX OS 8.0.0 in x86_64 QEMU 8.2.2 with KVM on Ubuntu 24.04 under WSL2. Use a Linux host with Bash, Python 3.10+, Make, QEMU x86_64, writable `/dev/kvm` and an installed, licensed [QNX SDP 8.0](https://qnx.software/en/developers/get-started/qnx-everywhere) including x86_64 and `mkqnximage`.
 
-See the [hands-on guide](docs/CODELAB.md) to add a signal, test a unit change and inspect the generated C inputs.
+From the checkout root in Bash, run
 
-## QNX client
-
-The [target capture](docs/evidence/target-info.txt) shows QNX OS 8.0.0 running in x86_64 QEMU 8.2.2 with KVM. We used QNX SDP 8.0.6 and qcc's default `12.2.0,gcc_ntox86_64` variant to build both binaries.
-
-On Linux, install QNX SDP 8.0 with the x86_64 target and image tools, install `qemu-system-x86_64` and confirm your user can access `/dev/kvm`. From the project root run
-
-```sh
-. ~/qnx800/qnxsdp-env.sh
+```bash
+source ~/qnx800/qnxsdp-env.sh
 qcc -V
+make
+make demo
+```
+
+`make` builds `build/x86_64/afterreply` and `build/x86_64/crc-service`. The demo builds the image, boots QEMU, runs all four services and saves serial output, JSON and actual guest exit codes in a fresh `build/run.*` directory. It prints the comparison and updates `build/report.html`. Use `make report` to return to the published capture.
+
+The VM scripts use a dedicated directory at `~/afterreply-vm`. To choose a different empty directory, export `QNX_VM_DIR` before running the scripts. The disk runs in snapshot mode. The serial console needs no SSH or host bridge.
+
+## Check a service yourself
+
+Start an interactive guest from the host.
+
+```bash
 ./scripts/vm-create.sh
 ./scripts/vm-run.sh
 ```
 
-The first script runs `make all` and includes both programs in the system partition. Use a dedicated image directory, by default `~/qnx-vm`. To choose a different one, export `QNX_VM_DIR` before running both scripts. The second script boots a disposable disk snapshot with a serial console and isolated networking. Wait for `Startup complete`, press Enter and run these commands in the guest.
+Wait for **Startup complete** and press Enter. In the guest, start the included service, wait for its ready message and run the checker.
 
 ```sh
-uname -a
-pidin info
-hello
+crc-service audit --reset &
+afterreply audit --demo --tid 1 --range 28:32 --budget 1000 --json /tmp/audit.json
 echo $?
-fl-reader
 ```
 
-`hello` creates and destroys a private QNX IPC channel and exits with status 0 on success. Running `fl-reader` without arguments displays its usage. Press Ctrl+A, then X to exit QEMU. Run `make DRIVER=right` to build the binaries alone in `build/x86_64/`.
+The `service` column shows the priority sampled on thread 1 before and after starting the second caller. The verdict covers the probe wait only. The table shows medians, and **any** probe wait above budget counts. Press Ctrl+A then X to exit QEMU.
 
-### Reading a live QPP service
+| Checker exit | Meaning |
+| --- | --- |
+| 0 | All probe waits within budget |
+| 1 | One or more probe waits exceeded budget |
+| 2 | Input, IPC, scheduling, measurement or verification error |
 
-The base image above covers boot and program launch. For signal reads, use a target running [QPP](https://github.com/qnx/qnx-posix-publish-subscribe/blob/b5ca892f37464bea4ff88db3fdbbb2cc651da6a8/qpp/README.md) with the corresponding catalog. Place `fl-reader` in the working directory and supply the service mount point if it differs from `/dev/qpp`.
+For your own local `name_attach` service, pass valid repeatable request bytes in wire order using `--request HEX`. Add `--second HEX` to sweep priorities. Choose a test instance, point `--cpu` at the service's CPU and use a different `--caller-cpu`. Raw mode expects status zero and measures timing. The service controls its own protocol and thread placement. [Check the unmodified QNX SDK server](docs/CODELAB.md#5-check-an-existing-binary) · [All options and JSON format](docs/METHOD.md)
 
-```sh
-./fl-reader --metadata /dev/qpp > signals.tmp && mv signals.tmp signals.json
-```
+## Why the second caller matters
 
-Copy the successful capture back to the host and check that deployment’s metadata.
+QNX can lend the caller's priority to a server. [MsgReply](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgreply.html) leaves that priority in place. Resetting it helps until a new caller finds the server busy and the kernel applies [server boost](https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.sys_arch/topic/ipc_Server_boost.html). The checker generates that arrival on purpose. A separate worker lets the receiving thread handle the next message while the calculation continues at priority 10.
 
-```sh
-./signalfit.py readers/qpp.csv signals.json --driver right --intent readers/dashboard.json
-```
+## Reproduce and verify
 
-A capture covers only the requested paths. A missing entry is reported as `UNCHECKED`. When the check passes and a publisher has supplied values, run `./fl-reader --read /dev/qpp` on the target. The client requests QPP datatype validation at open and checks the byte count of each binary read. It reads each signal once. It never writes to the service.
+Run `make test` with the SDP environment loaded. It checks the saved evidence, boots a new guest, compares all four strategies and drives the unchanged `name_attach` sample from the installed QNX manual. The sample stays in the local build directory and test image. The demo runner accepts expected late results. Use the **checker** exit code for a CI decision on an individual service.
 
-## Catalog sources and licence
-
-The [download script](scripts/catalogs.sh) pins the [QNX Signal Service reference catalog](https://github.com/qnx/qnx-posix-publish-subscribe/blob/b5ca892f37464bea4ff88db3fdbbb2cc651da6a8/signal-framework/signal-service/etc/signal_catalog.json) and COVESA VSS [3.0](https://github.com/COVESA/vehicle_signal_specification/releases/tag/v3.0), [4.0](https://github.com/COVESA/vehicle_signal_specification/releases/tag/v4.0) and [6.1](https://github.com/COVESA/vehicle_signal_specification/releases/tag/v6.1). The VSS releases are reference comparisons. The layouts are explicit inputs to the checks. A catalog match establishes compatibility with those declarations only.
-
-The project code is [MIT licensed](LICENSE). The external catalogs remain under their respective upstream terms and are downloaded separately.
+[Hands-on codelab](docs/CODELAB.md) · [Measurement notes](docs/METHOD.md) · [QNX evidence](docs/SUBMISSION.md) · [MIT licence](LICENSE)

@@ -1,0 +1,72 @@
+# crc-service reply-after-work --reply-after-work & sleep 0.2; echo ATR_STATUS=$?
+[1] 331778
+Ready reply-after-work --reply-after-work pid=331778
+ATR_STATUS=0
+# afterreply reply-after-work --demo --tid 1 --json /tmp/reply-after-work.json; echo ATR_STATUS=$?
+checker 344082 -> reply-after-work pid 331778 | probe 30 | budget 1000 us
+  next   reply us    next us   probe us   service     misses  verdict
+  none     3881.7          -       79.7     31>31     0/10    OK
+    28     3912.0      115.4       56.6     31>28     0/10    OK
+    29     4002.1      111.8       45.0     31>29     0/10    OK
+    30     3924.8       89.2       49.6     31>30     0/10    OK
+    31     3928.2      106.7       67.7     31>31     0/10    OK
+    32     4132.2      127.8       53.0     31>32     0/10    OK
+OK | 0 late | 60 trials | all CRCs verified
+ATR_STATUS=0
+# crc-service reply-first --reply-first & sleep 0.2; echo ATR_STATUS=$?
+[2] 360466
+Ready reply-first --reply-first pid=360466
+ATR_STATUS=0
+# afterreply reply-first --demo --tid 1 --json /tmp/reply-first.json; echo ATR_STATUS=$?
+checker 372756 -> reply-first pid 360466 | probe 30 | budget 1000 us
+  next   reply us    next us   probe us   service     misses  verdict
+  none      114.7          -     3860.1     31>31    10/10    LATE
+    28      117.2     4068.7     3809.2     31>31    10/10    LATE
+    29      122.5     3976.6     3744.1     31>31    10/10    LATE
+    30      112.5     4002.7     3980.2     31>31    10/10    LATE
+    31      127.1     4004.2     3907.0     31>31    10/10    LATE
+    32      112.8     3893.1     3867.3     31>32    10/10    LATE
+LATE | 60 late | 60 trials | all CRCs verified
+ATR_STATUS=1
+# crc-service reset --reset & sleep 0.2; echo ATR_STATUS=$?
+[3] 389140
+Ready reset --reset pid=389140
+ATR_STATUS=0
+# afterreply reset --demo --tid 1 --json /tmp/reset.json; echo ATR_STATUS=$?
+checker 401429 -> reset pid 389140 | probe 30 | budget 1000 us
+  next   reply us    next us   probe us   service     misses  verdict
+  none       95.8          -       29.9     10>10     0/10    OK
+    28       81.5     3615.8       28.5     10>28     0/10    OK
+    29       96.4     3629.9       29.0     10>29     0/10    OK
+    30       90.4     3601.3     3577.8     10>30    10/10    LATE
+    31       90.0     3574.2     3544.1     10>31    10/10    LATE
+    32       84.3     3594.8     3564.2     10>32    10/10    LATE
+LATE | 30 late | 60 trials | all CRCs verified
+ATR_STATUS=1
+# crc-service worker --worker & sleep 0.2; echo ATR_STATUS=$?
+[4] 417813
+Ready worker --worker pid=417813
+ATR_STATUS=0
+# afterreply worker --demo --tid 1 --json /tmp/worker.json; echo ATR_STATUS=$?
+checker 430102 -> worker pid 417813 | probe 30 | budget 1000 us
+  next   reply us    next us   probe us   service     misses  verdict
+  none       82.3          -       28.1     31>31     0/10    OK
+    28       94.9       71.0        9.6     31>28     0/10    OK
+    29       98.4       85.0        9.2     31>29     0/10    OK
+    30      105.3       67.9       39.0     31>30     0/10    OK
+    31       92.9       67.5       39.2     31>31     0/10    OK
+    32      109.3       68.2       39.4     31>32     0/10    OK
+OK | 0 late | 60 trials | all CRCs verified
+ATR_STATUS=0
+# on -C 0 sdk-sample -s >/tmp/sdk.log & sleep 0.2; echo ATR_STATUS=$?
+[5] 446486
+ATR_STATUS=0
+# afterreply myname --request 040200002a000000 --second 040200002b000000 --trials 3 --range 29:31 --json /tmp/sdk.json; echo ATR_STATUS=$?
+checker 462871 -> myname pid 446486 | probe 30 | budget 1000 us
+  next   reply us    next us   probe us   service     misses  verdict
+  none      103.3          -       65.0         -     0/3     OK
+    29      117.3       90.5       44.7         -     0/3     OK
+    30      151.9       89.9       56.5         -     0/3     OK
+    31      101.7      114.5       70.1         -     0/3     OK
+OK | 0 late | 12 trials
+ATR_STATUS=0

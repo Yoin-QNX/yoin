@@ -1,48 +1,89 @@
-# After the Reply
+# Yoin: Devpost text
 
-**The reply got 34× faster. Another thread waited 3.86 ms.**
+**Tagline:** Detect the hidden real-time cost of faster QNX services.
 
-Category — Developer Tooling & Host Tools
-
-Bonus entries — Best Codelab/Tutorial and Best Use of QNX-specific Technologies
+**Category:** Developer Tooling & Host Tools. **Also entering:** Best Use of QNX-specific Technologies, Best Codelab/Tutorial.
 
 ## Inspiration
 
-Suppose a recording service spends a few milliseconds on a checksum. A developer moves the work after the acknowledgment. The caller sees a faster response and every checksum still passes. What happens to a control task sharing the CPU?
+**The reply got 37× faster. Another task waited 4.1 ms.**
+
+A recorder service on QNX acknowledged each event, then checksummed it: a classic latency win. The reply fell from 4.18 ms to 0.11 ms and every checksum still passed. A task at priority 30 on the same CPU, though, went from waiting 0.08 ms to 4.09 ms, in 60 of 60 trials.
+
+On QNX, a thread that receives a message runs at the sender's priority, and `MsgReply` does not give it back. Work done after replying runs at the priority of a caller who is no longer waiting. The documented fix, lowering the priority after replying, is undone by *server boost* whenever the next request arrives while no thread is receiving. Neither effect appears in the service's timing or in its caller's. It appears as a delay for *someone else*, and nothing in a normal review looks there.
+
+*Yoin* (余韻) is the resonance that lingers after a bell stops.
 
 ## What it does
 
-After the Reply tests a running QNX service from a separate process. It times a request, releases a probe thread on the service CPU, and measures how long that thread waits to run. It then introduces a second caller and changes its priority one step at a time.
+`yoin` runs on the QNX target and tests a running service from outside, without changing its code.
 
-The developer chooses a time budget. A single late wake-up produces a failing exit code. The terminal shows the priority where the problem appears. The JSON preserves every trial. The interactive report lets a reviewer compare four implementations and inspect the priority readings behind each result.
+- **Measures.** It sends a request at priority 31 from one CPU. At the moment the reply returns, it releases a probe thread at priority 30 on the service's CPU and times how long the probe waits to run. Then it repeats with a second caller at each priority from 28 to 32.
+- **Diagnoses.** While the probe waits, it reads the service's threads from `/proc/<pid>/ctl`. It names the cause: priority kept after `MsgReply`, server boost, raised, or the thread's own priority. It also prints the fix.
+- **Fails.** Exit 1 if any probe waited longer than the budget, 3 if the measurement could not tell.
+- **Works with real interfaces.** It reaches `name_attach` services by name with raw request bytes, and resource managers by path with `read` or `write`.
 
-## Why QNX
+On the host:
 
-A QNX service can inherit the caller's priority when it receives a message and keep it after replying. A second caller can boost a busy server even after the server explicitly lowers its priority. We use QNX message passing to create both conditions, run masks to put the probe beside the service, and FIFO scheduling to expose the effect of equal priority.
+- `yoin.py validate` recomputes every verdict, CRC and exit code from the raw trials.
+- `yoin.py compare` fails when a new build adds late probes, and writes a Markdown table for the pull request.
+- `run.py gate` boots QNX in QEMU and compares two builds in one command.
+- A single-file interactive report shows where the time went, the full priority sweep, the diagnosis checks and the clean controls.
 
-The checker supplies the timing instrumentation. To test a compatible existing binary, give it the local service name and repeatable request bytes. We used this interface against the unchanged server from the QNX SDK's `name_attach` manual.
+## How we built it
+
+- **Languages and SDK:** C11 with QNX SDP 8.0.6 (`qcc -Vgcc_ntox86_64`), and Python's standard library on the host.
+- **Target:** QNX OS 8.0.0 images built with `mkqnximage`, booted on two x86_64 vCPUs under QEMU/KVM, driven over the serial console. No SSH or networking is needed.
+- **QNX APIs:**
+  - `MsgSend`, `MsgReceive` and `MsgReply`;
+  - `name_attach` and `name_open`;
+  - `ConnectServerInfo`, to find the server behind a connection or file descriptor;
+  - `ThreadCtl(_NTO_TCTL_RUNMASK)`, `SCHED_FIFO` and `SchedGet`;
+  - `devctl(DCMD_PROC_TIDSTATUS)` on `/proc`, reading each thread's `priority`, `real_priority`, state and `last_cpu`.
+
+The demo service, `yoin-recorder`, implements four strategies with identical work: reply after work, reply first, reply then reset the priority, and reply then hand the job to a worker. The second and third are **deliberate regressions** that follow situations the QNX documentation describes. They are not bugs we found in other people's code.
+
+## Challenges
+
+**Measuring something that happens after the measurement ends.** We audited our own checker and fixed three flaws, each now covered by a regression test:
+
+- **The release delay.** It released the probe 200 µs after the reply. With 1.1 ms of post-reply work, that let a late service pass. The release is now immediate. A trial counts as OK only if the release gap plus the probe wait is within budget, which is a provable bound for any task that became ready at the reply.
+- **The priority drop.** To let the second caller go first, it dropped to priority 1. The serial console driver then delayed the probe release by up to 1.6 ms. It now steps only just below the second caller.
+- **`real_priority`.** On QNX 8.0 it reports the inherited priority, not the original base priority, so our first diagnosis mislabelled inheritance. We now check the diagnosis by experiment. With the caller at 40, the busy thread follows it to 40. With the probe moved from 30 to 32, the boosted rows move with it.
+
+## Accomplishments
+
+- One run of 240 trials on QNX shows the regression, the documented fix failing under server boost, and a fix that holds. Every checksum is verified on QNX and again on the host.
+- There were no false positives on nine unmodified services: procnto (`/dev/null`, `/dev/zero`, shared memory), `random`, `devb-eide` with QNX6, a FIFO, `devc-pty`, the QNX manual's `name_attach` server, and QNX's open-source QPP publish/subscribe service.
+- The build gate works end to end in QEMU. A reply-first build fails it and the worker build passes.
 
 ## What we learned
 
-We ran QNX OS 8.0.0 on two x86_64 QEMU/KVM CPUs. With one caller, moving a 512 KiB CRC calculation after the reply cut median acknowledgment time from 3.882 ms to 0.115 ms. The probe's median wait rose from 0.080 ms to 3.860 ms.
+A latency improvement can be a real-time regression. On QNX, "who is waiting for this work?" and "at what priority does this work run?" are separate questions, and message passing ties them together until you separate them deliberately.
 
-Across six conditions, replying first exceeded our 1 ms budget in 60 of 60 trials. Resetting the receiver's priority to 10 looked successful with one caller. A second caller at 29 produced zero misses in ten trials. At 30 it produced ten. Moving the calculation to a separate worker kept all 60 probe waits within budget. All 240 checksums matched on QNX and on the host.
+## What's next
 
-The hardest part was separating the measurement from the server. The checker has its own clocks and threads. It records the actual time gap after the reply and retrieves the checksum only after the probe wakes. Changing the probe priority from 30 to 32 moved the first late row with it in a follow-up test.
+- **A `--fixed` diagnosis** for channels created with `_NTO_CHF_FIXED_PRIORITY`.
+- **Adaptive partitioning budgets** as an alternative probe.
+- **Captures from physical boards.** All our numbers come from a VM, so they show the scheduling interaction but not a board's worst case.
+
+## How Yoin differs from other QNX timing tools
+
+Trace analysers explain a timeline you already recorded. Schedulability tools check a model. Latency harnesses time the caller. Yoin asks a narrower question that none of them ask directly: after this service replies, what does it cost a task it never talked to? It answers from a separate process, without a trace or a model. It then says which service thread was in the way and which QNX rule put it there.
 
 ## Try it
 
-Run `make report` to inspect the saved measurements. With the SDP environment loaded, `make demo` runs the four implementations in QEMU. The [codelab](CODELAB.md) walks through the experiment. `make test` also moves the probe priority and checks the SDK server. The [method](METHOD.md) explains how to choose a budget and interpret VM timings.
+- `make report` validates the saved captures and builds the report. It needs no QNX.
+- With the SDP loaded, `make test` boots QNX and runs everything above in about a minute.
+- The [codelab](CODELAB.md) walks through it in 30 minutes.
 
-## Evidence for reviewers
+## Evidence for judges
 
-| File | What to inspect |
+| File | What it shows |
 | --- | --- |
-| [Makefile](../Makefile) | C11 builds with QNX SDP 8.0.6 and `qcc -Vgcc_ntox86_64` |
-| [vm-create.sh](../scripts/vm-create.sh) and [vm-run.sh](../scripts/vm-run.sh) | `mkqnximage` recipe, target executables and two-CPU QEMU/KVM boot |
-| [common.h](../src/common.h) | `schedule_on()` applies `ThreadCtl(_NTO_TCTL_RUNMASK)`, sets FIFO scheduling and queries `SchedGet` |
-| [afterreply.c](../src/afterreply.c) | `main()` uses `name_open` and `ConnectServerInfo`. `measure()`, `send_request()`, `next_caller()` and `observer()` coordinate timed `MsgSend` calls and the probe. `snapshot()` reads the remote thread priority. `reference()` checks the CRC and `row()` counts late trials |
-| [service.c](../src/service.c) and [protocol.h](../src/protocol.h) | `main()` uses `name_attach`, `MsgReceive` and `MsgReply` for the four strategies. `calculate()` does identical work in each. `worker()` runs it on a separate thread |
-| [sdk-sample.sh](../scripts/sdk-sample.sh) and [demo.sh](../scripts/demo.sh) | Local SDK sample build and serial commands for the guest, including the raw request test |
-| [report.py](../scripts/report.py) | `validate()` verifies trial order, timing, PID separation, CRCs and verdicts. `load()` compares the actual guest exit status |
-| [Target](evidence/target.txt), [console](evidence/console.txt) and [JSON](evidence/) | QNX version, processor count, process IDs, measured results and checker exits |
+| [src/yoin.c](../src/yoin.c) | The checker. `measure()` runs one trial; `inspect()` reads `/proc`; `classify()` names the cause; `row()` decides the verdict. |
+| [src/recorder.c](../src/recorder.c) | The four strategies, with identical work. |
+| [scripts/yoin.py](../scripts/yoin.py) | Host-side validation, `compare` and the report. |
+| [scripts/run.py](../scripts/run.py), [session.py](../scripts/session.py) | The QEMU serial driver, the test suite and the gate. |
+| [docs/evidence](evidence/) | Raw JSON, guest exit codes, the console log and the target's `pidin info` from the published run. |
+| [tests/test_yoin.py](../tests/test_yoin.py) | 21 host tests, including tampering, cause rules and the audit regressions. |

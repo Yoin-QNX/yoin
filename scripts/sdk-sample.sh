@@ -13,4 +13,4 @@ if 'int main(' not in sample or 'name_attach(NULL' not in sample or not sample.e
     raise SystemExit("Unsupported manual format")
 Path('build/name-attach.c').write_text(sample + '\n')
 PY
-qcc -Vgcc_ntox86_64 -O2 -std=c11 -D_QNX_SOURCE build/name-attach.c -o build/x86_64/sdk-sample
+qcc -V"${VARIANT:-gcc_ntox86_64}" -O2 -std=c11 -D_QNX_SOURCE build/name-attach.c -o build/x86_64/sdk-sample

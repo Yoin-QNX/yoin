@@ -1,5 +1,5 @@
-#ifndef ATR_COMMON_H
-#define ATR_COMMON_H
+#ifndef YOIN_COMMON_H
+#define YOIN_COMMON_H
 #include <errno.h>
 #include <pthread.h>
 #include <sched.h>
@@ -38,6 +38,7 @@ static inline void wait_for(sem_t *s)
             fail("sem_wait");
 }
 
+/* Pin the calling thread to one CPU (QNX run mask) and make it FIFO at `priority`. */
 static inline void schedule_on(int cpu, int priority)
 {
     CHECK(ThreadCtl(_NTO_TCTL_RUNMASK, (void *)((uintptr_t)1 << cpu)));

@@ -1,7 +1,14 @@
+/* yoin-recorder: a demo event-recorder service with four reply strategies.
+ *
+ * A high-priority client hands over an event. The recorder checksums the buffered
+ * record (CRC-32 over `kib` KiB) and keeps the result for collection. The strategies
+ * differ only in *when* the checksum runs relative to MsgReply, and on which thread.
+ * The `--reply-first` and `--reset` variants are deliberate regressions used to show
+ * what Yoin detects; they are not bugs found in third-party code. */
 #include "common.h"
 #include "protocol.h"
-#include <sys/iomsg.h>
 #include <stdbool.h>
+#include <sys/iomsg.h>
 #include <unistd.h>
 
 enum strategy { BEFORE, EARLY, RESET, WORKER };
@@ -10,11 +17,11 @@ static sem_t pending, complete;
 static struct job input;
 static uint32_t crc;
 
-/* Bitwise CRC-32 of a 512 KiB stream made from repeated copies of a record. */
+/* Bitwise CRC-32 (IEEE) of `kib` KiB made from repeated copies of a 32-byte record. */
 static void calculate(void)
 {
     uint32_t value = UINT32_MAX;
-    for (int n = 0; n < COPIES; ++n)
+    for (int n = 0; n < input.kib * (1024 / BLOCK); ++n)
         for (int i = 0; i < BLOCK; ++i) {
             value ^= input.bytes[i];
             for (int b = 0; b < 8; ++b)
@@ -39,7 +46,7 @@ int main(int argc, char **argv)
 {
     enum strategy mode;
     if (argc != 3) {
-        fputs("usage: crc-service NAME --reply-after-work|--reply-first|--reset|--worker\n",
+        fputs("usage: yoin-recorder NAME --reply-after-work|--reply-first|--reset|--worker\n",
               stderr);
         return 2;
     }
@@ -52,7 +59,7 @@ int main(int argc, char **argv)
     else if (!strcmp(argv[2], "--worker"))
         mode = WORKER;
     else {
-        fputs("Unknown service strategy\n", stderr);
+        fputs("Unknown strategy\n", stderr);
         return 2;
     }
 
@@ -102,7 +109,8 @@ int main(int argc, char **argv)
                 wait_for(&complete);
             owner = -1;
             MsgReply(id, 0, &crc, sizeof crc);
-        } else if (m.type == JOB && info.srcmsglen == sizeof input) {
+        } else if (m.type == JOB && info.srcmsglen == sizeof input && m.job.kib >= 1 &&
+                   m.job.kib <= MAX_KIB) {
             if (owner != -1) {
                 MsgError(id, EBUSY);
                 continue;

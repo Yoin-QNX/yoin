@@ -1,0 +1,83 @@
+[
+ {
+  "service": "procnto /dev/null",
+  "args": "/dev/null --write 65536",
+  "server": 1,
+  "exit": 0,
+  "trials": 30,
+  "reply_us": 16.775,
+  "max_probe_us": 206.98
+ },
+ {
+  "service": "procnto /dev/zero",
+  "args": "/dev/zero --read 65536",
+  "server": 1,
+  "exit": 0,
+  "trials": 30,
+  "reply_us": 17.107,
+  "max_probe_us": 292.435
+ },
+ {
+  "service": "procnto shared memory",
+  "args": "/dev/shmem/yoin.bin --write 1048576",
+  "server": 1,
+  "exit": 0,
+  "trials": 30,
+  "reply_us": 254.698,
+  "max_probe_us": 103.613
+ },
+ {
+  "service": "random /dev/urandom",
+  "args": "/dev/urandom --read 4096",
+  "server": 131081,
+  "exit": 0,
+  "trials": 30,
+  "reply_us": 41.623,
+  "max_probe_us": 179.491
+ },
+ {
+  "service": "devb-eide QNX6 file",
+  "args": "/data/yoin.bin --write 1048576",
+  "server": 65544,
+  "exit": 0,
+  "trials": 30,
+  "reply_us": 165.458,
+  "max_probe_us": 135.698
+ },
+ {
+  "service": "pipe FIFO",
+  "args": "/data/yoin.fifo --write 4096",
+  "server": 143370,
+  "exit": 0,
+  "trials": 30,
+  "reply_us": 55.142,
+  "max_probe_us": 183.605
+ },
+ {
+  "service": "devc-pty terminal",
+  "args": "/dev/ttyp0 --write 1024",
+  "server": 155659,
+  "exit": 0,
+  "trials": 30,
+  "reply_us": 116.75,
+  "max_probe_us": 150.173
+ },
+ {
+  "service": "QNX manual name_attach server",
+  "args": "myname --request 040200002a000000 --second 040200002b000000",
+  "server": 839702,
+  "exit": 0,
+  "trials": 30,
+  "reply_us": 109.661,
+  "max_probe_us": 93.115
+ },
+ {
+  "service": "QPP signal service (binary topic)",
+  "args": "/dev/qpp/vehicle/frame --write 65536",
+  "server": 864279,
+  "exit": 0,
+  "trials": 30,
+  "reply_us": 28.35,
+  "max_probe_us": 208.531
+ }
+]

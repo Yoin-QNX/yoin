@@ -10,6 +10,7 @@ CFLAGS ?= -std=c11 -O2 -Wall -Wextra
 .PHONY: all check-sdk catalogs demo test clean host bindings
 all: check-sdk bindings
 	mkdir -p build/x86_64
+	$(QCC) -V$(VARIANT) $(CFLAGS) -D_QNX_SOURCE src/hello.c -o build/x86_64/hello
 	$(QCC) -V$(VARIANT) $(CFLAGS) -D_QNX_SOURCE -Ibuild src/reader.c -o build/x86_64/fl-reader
 
 check-sdk:

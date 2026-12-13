@@ -45,17 +45,32 @@ See the [hands-on guide](docs/CODELAB.md) to add a signal, test a unit change an
 
 ## QNX client
 
-The target is QNX OS 8.0 on x86_64 QEMU with KVM, using qcc from QNX SDP 8.0. The host build and catalog checks are verified. [Target validation](docs/BUILD.md) is pending.
+The [target capture](docs/evidence/target-info.txt) shows QNX OS 8.0.0 running in x86_64 QEMU 8.2.2 with KVM. We used QNX SDP 8.0.6 and qcc's default `12.2.0,gcc_ntox86_64` variant to build both binaries.
 
-With the SDK installed, check the compiler variants and set `VARIANT` to the listed x86_64 GCC variant. The default in the Makefile is provisional.
+On Linux, install QNX SDP 8.0 with the x86_64 target and image tools, install `qemu-system-x86_64` and confirm your user can access `/dev/kvm`. From the project root run
 
 ```sh
 . ~/qnx800/qnxsdp-env.sh
 qcc -V
-make VARIANT=gcc_ntox86_64 DRIVER=right
+./scripts/vm-create.sh
+./scripts/vm-run.sh
 ```
 
-The build produces `build/x86_64/fl-reader`. On a target running [QPP](https://github.com/qnx/qnx-posix-publish-subscribe/blob/b5ca892f37464bea4ff88db3fdbbb2cc651da6a8/qpp/README.md) with the corresponding catalog, place the binary in the working directory. Supply the service mount point if it differs from `/dev/qpp`.
+The first script runs `make all` and includes both programs in the system partition. Use a dedicated image directory, by default `~/qnx-vm`. To choose a different one, export `QNX_VM_DIR` before running both scripts. The second script boots a disposable disk snapshot with a serial console and isolated networking. Wait for `Startup complete`, press Enter and run these commands in the guest.
+
+```sh
+uname -a
+pidin info
+hello
+echo $?
+fl-reader
+```
+
+`hello` creates and destroys a private QNX IPC channel and exits with status 0 on success. Running `fl-reader` without arguments displays its usage. Press Ctrl+A, then X to exit QEMU. Run `make DRIVER=right` to build the binaries alone in `build/x86_64/`.
+
+### Reading a live QPP service
+
+The base image above covers boot and program launch. For signal reads, use a target running [QPP](https://github.com/qnx/qnx-posix-publish-subscribe/blob/b5ca892f37464bea4ff88db3fdbbb2cc651da6a8/qpp/README.md) with the corresponding catalog. Place `fl-reader` in the working directory and supply the service mount point if it differs from `/dev/qpp`.
 
 ```sh
 ./fl-reader --metadata /dev/qpp > signals.tmp && mv signals.tmp signals.json

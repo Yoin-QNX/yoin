@@ -157,7 +157,8 @@ def check_expectations(out):
         raise SystemExit("Service thread did not follow the caller to priority 40")
     b0, b200 = yoin.load(out / "borderline.json"), yoin.load(out / "borderline-delay200.json")
     m0, m200 = (yoin.med_us(d["samples"], "probe_ns") for d in (b0, b200))
-    if not (m0 > 1000 and m200 < m0 - 100):
+    if not (m0 > 1000 and m200 < m0 - 100 and b0["exit"] == 1 and b200["exit"] in (1, 3)
+            and b200["late"] < b0["late"]):
         raise SystemExit(f"Timing audit changed: {m0:.0f} us at 0, {m200:.0f} us at 200")
     result = yoin.compare(runs["reply-after-work"], runs["reply-first"])
     if not result["regression"] or yoin.compare(runs["reply-after-work"], runs["worker"])["regression"]:

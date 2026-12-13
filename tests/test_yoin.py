@@ -61,7 +61,11 @@ class Evidence(unittest.TestCase):
         """Regression test for the 200 us default: it passed 1.1 ms of post-reply work."""
         now, old = capture("borderline"), capture("borderline-delay200")
         self.assertEqual((now["exit"], now["delay_us"]), (1, 0))
-        self.assertEqual((old["exit"], old["delay_us"]), (0, 200))
+        # The probe now waits under the budget, but release gap + wait exceeds it: unclear, not OK.
+        self.assertEqual(old["delay_us"], 200)
+        self.assertIn(old["exit"], (1, 3))
+        self.assertLess(old["late"], now["late"])
+        self.assertLess(yoin.med_us(old["samples"], "probe_ns"), old["budget_us"])
 
     def test_unmodified_services_pass(self):
         controls = json.loads((EVIDENCE / "controls.json").read_text())
@@ -113,6 +117,7 @@ class Tampering(unittest.TestCase):
         d = copy.deepcopy(capture("worker"))
         col = yoin.COLUMNS.index("probe_ns")
         d["samples"][0][col] = d["budget_us"] * 1000
+        d["samples"][0][yoin.COLUMNS.index("gap_ns")] = 0
         yoin.validate(d)
         d["samples"][0][col] += 1
         with self.assertRaises(ValueError):
@@ -155,6 +160,10 @@ class Causes(unittest.TestCase):
         d = dict(self.d, samples=[])
         t = trial(d, probe_ns=10_000, gap_ns=1_500_000)
         self.assertEqual(yoin.row_verdict(dict(d, delay_us=0), [t])[:2], (0, 1))
+        near = trial(d, probe_ns=800_000, gap_ns=300_000)
+        self.assertEqual(yoin.row_verdict(d, [near])[:2], (0, 1))
+        fine = trial(d, probe_ns=800_000, gap_ns=100_000)
+        self.assertEqual(yoin.row_verdict(d, [fine])[:2], (0, 0))
 
 
 class Compare(unittest.TestCase):

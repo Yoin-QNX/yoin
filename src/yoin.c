@@ -230,8 +230,10 @@ static void measure(struct sample *samples)
         while (now() - returned < (uint64_t)cfg.delay * 1000) {
         }
         if (priority) {
-            /* Both callers share this CPU. The second preempts us until it blocks. */
-            THREAD(pthread_setschedprio(pthread_self(), 1));
+            /* Both callers share this CPU. Step just below the second caller so it runs
+             * first and blocks; anything lower (a console driver, say) cannot delay our
+             * return and with it the probe release. */
+            THREAD(pthread_setschedprio(pthread_self(), priority > 1 ? priority - 1 : 1));
             CHECK(sem_post(&start_next));
             THREAD(pthread_setschedprio(pthread_self(), cfg.first));
         }
@@ -295,8 +297,10 @@ static void row(FILE *out)
         followup[i] = s->followup;
         bool late = wait[i] > (uint64_t)cfg.budget * 1000;
         r->late += late;
-        /* The probe started too late to see the interval it is meant to cover. */
-        if (!late && (s->gap > (uint64_t)cfg.budget * 1000 || s->cause == ELSEWHERE))
+        /* A task released at the reply would have run no later than the probe, so it
+         * waited at most gap + wait. Within the budget the trial is OK; beyond it the
+         * probe was released too late to tell. */
+        if (!late && (s->gap + s->wait > (uint64_t)cfg.budget * 1000 || s->cause == ELSEWHERE))
             ++r->unclear;
         ++any[s->cause];
         if (late)
@@ -392,7 +396,9 @@ static void explain(void)
             printf("Cause:  unknown, thread inspection was unavailable (needs /proc access).\n");
             break;
         case CLEAR:
-            printf("Unclear: the probe was released more than the budget after the reply.\n");
+            printf("Unclear: the probe was released too late after the reply; added to its wait,\n"
+                   "        that exceeds the budget, so an earlier task could have been late.\n"
+                   "        Rerun with --delay 0 on a quiet system.\n");
             break;
         default:
             break;

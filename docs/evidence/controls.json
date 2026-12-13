@@ -5,8 +5,8 @@
   "server": 1,
   "exit": 0,
   "trials": 30,
-  "reply_us": 16.775,
-  "max_probe_us": 206.98
+  "reply_us": 15.957,
+  "max_probe_us": 170.769
  },
  {
   "service": "procnto /dev/zero",
@@ -14,8 +14,8 @@
   "server": 1,
   "exit": 0,
   "trials": 30,
-  "reply_us": 17.107,
-  "max_probe_us": 292.435
+  "reply_us": 18.786,
+  "max_probe_us": 172.332
  },
  {
   "service": "procnto shared memory",
@@ -23,8 +23,8 @@
   "server": 1,
   "exit": 0,
   "trials": 30,
-  "reply_us": 254.698,
-  "max_probe_us": 103.613
+  "reply_us": 263.512,
+  "max_probe_us": 110.169
  },
  {
   "service": "random /dev/urandom",
@@ -32,8 +32,8 @@
   "server": 131081,
   "exit": 0,
   "trials": 30,
-  "reply_us": 41.623,
-  "max_probe_us": 179.491
+  "reply_us": 41.801,
+  "max_probe_us": 189.056
  },
  {
   "service": "devb-eide QNX6 file",
@@ -41,8 +41,8 @@
   "server": 65544,
   "exit": 0,
   "trials": 30,
-  "reply_us": 165.458,
-  "max_probe_us": 135.698
+  "reply_us": 151.816,
+  "max_probe_us": 192.223
  },
  {
   "service": "pipe FIFO",
@@ -50,8 +50,8 @@
   "server": 143370,
   "exit": 0,
   "trials": 30,
-  "reply_us": 55.142,
-  "max_probe_us": 183.605
+  "reply_us": 58.375,
+  "max_probe_us": 188.672
  },
  {
   "service": "devc-pty terminal",
@@ -59,8 +59,8 @@
   "server": 155659,
   "exit": 0,
   "trials": 30,
-  "reply_us": 116.75,
-  "max_probe_us": 150.173
+  "reply_us": 125.929,
+  "max_probe_us": 93.992
  },
  {
   "service": "QNX manual name_attach server",
@@ -68,8 +68,8 @@
   "server": 839702,
   "exit": 0,
   "trials": 30,
-  "reply_us": 109.661,
-  "max_probe_us": 93.115
+  "reply_us": 103.103,
+  "max_probe_us": 77.172
  },
  {
   "service": "QPP signal service (binary topic)",
@@ -77,7 +77,7 @@
   "server": 864279,
   "exit": 0,
   "trials": 30,
-  "reply_us": 28.35,
-  "max_probe_us": 208.531
+  "reply_us": 34.116,
+  "max_probe_us": 205.412
  }
 ]

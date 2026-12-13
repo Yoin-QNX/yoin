@@ -55,7 +55,8 @@ def rows(d):
 def row_verdict(d, trials):
     limit = d["budget_us"] * 1000
     late = [t for t in trials if t[3] > limit]
-    unclear = [t for t in trials if t[3] <= limit and (t[5] > limit or cause(d, t) == "elsewhere")]
+    # A task released at the reply waits at most gap + probe; beyond the budget we cannot tell.
+    unclear = [t for t in trials if t[3] <= limit and (t[5] + t[3] > limit or cause(d, t) == "elsewhere")]
     if late:
         counts = {}
         for t in late:

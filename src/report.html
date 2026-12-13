@@ -2,127 +2,224 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>After the Reply · QNX timing report</title>
+<title>Yoin · post-reply interference report</title>
 <style>
+:root{--paper:#f4f1ea;--card:#fffdf8;--ink:#1b1d22;--soft:#5b5f68;--rule:#ddd7ca;--seal:#c8402a;--seal-bg:#f8e3dc;--calm:#2d6b66;--calm-bg:#dcebe7;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
-:root{--ink:#142f3a;--muted:#526771;--rule:#cdd7d5;--late:#a3361b;--good:#036451}
-body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:#f6f5ef}
-main{width:min(1090px,94%);margin:auto;padding:24px 0}
-header,footer,.line{display:flex;gap:12px;align-items:center;justify-content:space-between}
-header{border-bottom:1px solid var(--rule);padding-bottom:14px}
-header strong{display:flex;gap:12px;align-items:center;font-size:19px;letter-spacing:-.5px}
-small,header span,.key{font:600 12px/1.45 ui-monospace,monospace;letter-spacing:.055em;text-transform:uppercase}
-h1{font:normal clamp(34px,4.25vw,58px)/1.07 Georgia,serif;letter-spacing:-.045em;margin:22px 0 8px}
-p{margin:0;color:var(--muted)}h2{font-size:21px;line-height:1.18;margin:4px 0 8px;letter-spacing:-.6px}
-section{background:white;border:1px solid var(--rule);border-radius:15px;padding:19px 23px;margin-top:20px}
-.legend{display:flex;gap:16px;font-size:13px;flex-wrap:wrap}
-.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:#87cfb7}
-.legend span:last-child:before{background:#ee866a}
-table{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:7px 6px;font-variant-numeric:tabular-nums}
-th{font-size:13px;font-weight:600;color:var(--muted)}th:first-child{text-align:left;width:21%}
-tbody th{color:var(--ink);font-size:15px}td{height:48px}
-button{font:inherit;color:inherit;font-weight:650;cursor:pointer;border:0;border-radius:8px}
-td button{width:100%;height:100%;color:var(--good);background:#d7f2e8;font:700 15px ui-monospace,monospace}
-td button.late{background:#ffe0d5;color:var(--late)}
-td [aria-pressed=true]{outline:2px solid #153a48;outline-offset:2px}
-button:hover{filter:brightness(.93)}button:focus-visible{box-shadow:0 0 0 4px #549dff}
-.caption{font-size:13px;margin-top:8px}
-article{display:grid;grid-template-columns:1.65fr 1fr;margin-top:15px;border-radius:15px;overflow:hidden;background:#123744;color:white}
-article>div,aside{padding:21px 24px}
-article small{color:#9ad8cc}article p{color:#d7e6e8;font-size:14px}
-aside{background:#1c4654}
-.bar{display:grid;grid-template-columns:114px 1fr 86px;align-items:center;gap:9px;margin:15px 0;font-size:14px}
-.bar b{text-align:right;font:600 14px ui-monospace,monospace}
-.track{background:#365766;height:11px;border-radius:4px;position:relative}
-.track i{display:block;height:100%;border-radius:4px;background:#82e1c3}
-.track .late{background:#ff967b}
-.track em{position:absolute;border-left:1px dashed #dbe2d9;height:19px;top:-4px}
-#level{font-size:35px;margin:3px 0;font-weight:650;letter-spacing:-1px}
-#dots{display:flex;gap:4px;margin:17px 0 6px}
-#dots i{height:17px;border-radius:3px;background:#82e1c3;flex:1}#dots i.late{background:#ff967b}
-footer{margin:16px 0}footer p{font-size:13px;max-width:74%}footer button{font-size:14px;padding:10px 15px;background:white;border:1px solid var(--rule)}
-@media(max-width:760px){header span{font-size:10px;text-align:right}header strong{font-size:16px;flex-shrink:0}header svg{width:26px}
-article{display:block}section{padding:13px 10px}table{border-spacing:3px 5px}th:first-child{width:25%}th,tbody th{font-size:12px}td{height:44px}
-.line,footer{align-items:start;flex-direction:column;gap:4px}footer p{max-width:100%;margin-bottom:8px}
-td button{font-size:12px;padding:0;border-radius:4px}td [aria-pressed=true]{outline-offset:0}
-article>div,aside{padding:17px}.bar{grid-template-columns:98px 1fr 74px;font-size:13px;gap:6px}.bar b{font-size:12px}
-h2{font-size:18px}small{font-size:11px}p{font-size:14px}}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(1120px,94%);margin:0 auto;padding:26px 0 40px}
+a{color:var(--calm)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand b{font:600 26px/1 var(--mono);letter-spacing:-1px}
+.brand span{font-size:13px;color:var(--soft)}
+.meta{font:12px/1.5 var(--mono);color:var(--soft);text-align:right}
+@media(max-width:600px){.meta{display:none}}
+.eyebrow{font:600 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+h1{font-size:clamp(28px,4vw,46px);line-height:1.08;letter-spacing:-.03em;margin:26px 0 10px;max-width:22ch}
+h1 em{font-style:normal;color:var(--seal)}
+h2{font-size:19px;letter-spacing:-.01em;margin:2px 0 6px}
+p{margin:0 0 8px;color:var(--soft);max-width:78ch}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:end}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font:600 21px/1.15 var(--mono);letter-spacing:-.5px;margin:6px 0 2px;white-space:nowrap}
+.stat.bad b{color:var(--seal)}
+.stat small{color:var(--soft);font-size:12.5px}
+section{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:20px 22px;margin-top:20px}
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:22px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--rule);background:var(--paper);border-radius:8px;padding:7px 12px}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:3px solid #7aa7ff;outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.lane{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;margin:8px 0 22px;font-size:13px}
+.lane>span{color:var(--soft)}
+.track{position:relative;height:26px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),var(--rule) calc(10% - 1px) 10%);border-radius:5px}
+.seg{position:absolute;top:3px;bottom:3px;border-radius:4px;font:11px/20px var(--mono);padding:0 6px;white-space:nowrap;overflow:hidden;color:var(--ink)}
+.seg.wait{background:var(--calm-bg);border:1px solid #a9cfc7}
+.seg.late{background:var(--seal-bg);border:1px solid #e9a593;color:#7d2213}
+.seg.ring{background:repeating-linear-gradient(135deg,#f3c9bd 0 6px,#f8e3dc 6px 12px);border:1px solid #e9a593;color:#7d2213}
+.seg.work{background:#e7e2d6;border:1px solid #cbc3b1}
+.mark{position:absolute;top:-4px;bottom:-4px;border-left:2px solid var(--ink)}
+.mark.budget{border-left:2px dashed var(--seal)}
+.mark i{position:absolute;bottom:-17px;left:3px;font:10px var(--mono);white-space:nowrap;color:var(--soft);font-style:normal}
+.axis{display:flex;justify-content:space-between;font:10.5px var(--mono);color:var(--soft);margin-left:160px}
+.why{border-left:3px solid var(--seal);padding:2px 0 2px 14px;margin-top:6px}
+.why.ok{border-color:var(--calm)}
+.why b{display:block;margin-bottom:4px}
+.why p{color:var(--ink);font-size:14px}
+code{font:13px var(--mono);background:#efe9dc;border-radius:4px;padding:1px 5px}
+table{width:100%;border-collapse:separate;border-spacing:5px;font-variant-numeric:tabular-nums}
+th{font-size:12px;font-weight:600;color:var(--soft);text-align:center}
+th[scope=row]{text-align:left;color:var(--ink);font-size:13.5px;width:30%}
+th[scope=row] small{display:block;font:11px var(--mono);color:var(--soft);font-weight:400}
+td button{width:100%;height:44px;font:600 14px var(--mono);border-radius:7px;background:var(--calm-bg);border-color:#b9d8d1;color:var(--calm)}
+td button.late{background:var(--seal-bg);border-color:#ecb4a6;color:var(--seal)}
+td button sup{font-size:9.5px;margin-left:3px;letter-spacing:.04em}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--soft);margin-top:6px}
+.dots{display:flex;gap:3px;margin:10px 0 4px}
+.dots i{flex:1;height:14px;border-radius:3px;background:#a9cfc7}
+.dots i.late{background:#e9876f}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.card{border:1px solid var(--rule);border-radius:10px;padding:12px;background:var(--paper);font-size:13px}
+.card pre{margin:8px 0 0;font:11.5px/1.5 var(--mono);white-space:pre-wrap;color:var(--ink)}
+.card b{font-size:13.5px}
+.ctl td,.ctl th{text-align:left;font-size:13px;padding:6px 8px;border-bottom:1px solid var(--rule)}
+.ctl{border-spacing:0}
+.ok-chip{font:600 11px var(--mono);color:var(--calm);background:var(--calm-bg);border-radius:20px;padding:2px 8px}
+footer{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-top:20px;font-size:12.5px;color:var(--soft)}
+@media(max-width:820px){.hero,.split,.stats{grid-template-columns:1fr}.stat b{white-space:normal}.scroll{overflow-x:auto}th[scope=row]{min-width:120px}.cards{grid-template-columns:1fr 1fr}.lane{grid-template-columns:96px 1fr}.axis{margin-left:106px}th[scope=row]{width:34%}footer{flex-direction:column;align-items:flex-start}}
 </style>
 <main>
-<header><strong><svg width="36" height="30" viewBox="0 0 36 30" aria-hidden="true"><path d="M1 23h8V6h10v17h16" stroke="#08735c" stroke-width="4" fill="none"/><path d="M25 6v11h10" stroke="#d7613e" stroke-width="4" fill="none"/></svg>After the Reply</strong><span id="meta"></span></header>
-<h1>The reply was fast. Who had to wait?</h1>
-<p id="hook"></p>
-<section>
-<div class="line"><div><small>Second caller priority</small><h2 id="title"></h2></div>
-<div class="legend"><span>Within budget</span><span>At least one late wake-up</span></div></div>
-<table aria-label="Late wake-ups by service and second caller priority"><thead><tr id="labels"><th scope="col">Service</th></tr></thead><tbody id="grid"></tbody></table>
-<p class="caption" id="caption"></p>
-</section>
-<article aria-live="polite">
-<div>
-<small id="which"></small><h2 id="case"></h2>
-<div id="bars"></div>
-<p id="detail"></p>
+<header>
+ <div class="brand">
+  <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="11" cy="19" r="6" fill="#1b1d22"/><path d="M20 9a14 14 0 0 1 0 20" fill="none" stroke="#c8402a" stroke-width="2.6" stroke-linecap="round"/><path d="M26 5a20 20 0 0 1 0 28" fill="none" stroke="#c8402a" stroke-width="2.2" stroke-linecap="round" opacity=".55"/><path d="M32 2a25 25 0 0 1 0 34" fill="none" stroke="#c8402a" stroke-width="1.8" stroke-linecap="round" opacity=".25"/></svg>
+  <div><b>yoin</b><br><span>余韻 · what a QNX service costs others after it replies</span></div>
+ </div>
+ <div class="meta" id="meta"></div>
+</header>
+
+<div class="hero">
+ <div>
+  <h1 id="headline"></h1>
+  <p id="lede"></p>
+ </div>
+ <div class="stats" id="stats"></div>
 </div>
-<aside>
-<small>Service priority · before → after</small>
-<div id="level"></div>
-<p id="why"></p>
-<div id="dots"></div><p id="late"></p>
-</aside>
-</article>
-<footer><p id="evidence"></p><button id="save">Save run as JSON ↓</button></footer>
+
+<section aria-labelledby="t-time">
+ <div class="eyebrow">One trial, median timings</div>
+ <h2 id="t-time">Where the time went</h2>
+ <div class="tabs" id="strategyTabs" role="group" aria-label="Strategy"></div>
+ <div class="split">
+  <div>
+   <div id="lanes"></div>
+   <div class="axis" id="axis"></div>
+   <div class="dots" id="dots" aria-hidden="true"></div>
+   <p id="dotsText" style="font-size:12.5px"></p>
+  </div>
+  <div class="why" id="why"></div>
+ </div>
+</section>
+
+<section aria-labelledby="t-grid">
+ <div class="eyebrow">Sweep</div>
+ <h2 id="t-grid">A second caller at every priority</h2>
+ <p id="gridLede"></p>
+ <div class="scroll"><table aria-label="Late probes by strategy and second-caller priority"><thead><tr id="gridHead"><th></th></tr></thead><tbody id="grid"></tbody></table></div>
+ <div class="legend"><span><b style="color:var(--calm)">0</b> probes within budget</span><span><b style="color:var(--seal)">10</b> late probes of 10</span><span><code>I</code> priority kept after MsgReply</span><span><code>B</code> server boost</span></div>
+</section>
+
+<section aria-labelledby="t-code">
+ <div class="eyebrow">The four recorder strategies</div>
+ <h2 id="t-code">Same checksum, different moment</h2>
+ <p>Each version computes the same CRC-32 over 512 KiB. Only the order of the reply and the work changes. The two red versions are deliberate regressions in our demo service, built to match situations the QNX documentation describes.</p>
+ <div class="cards" id="cards"></div>
+</section>
+
+<section aria-labelledby="t-checks">
+ <div class="eyebrow">Is the diagnosis right?</div>
+ <h2 id="t-checks">Checks that would fail if the explanation were wrong</h2>
+ <div class="split" id="checks"></div>
+</section>
+
+<section aria-labelledby="t-ctl">
+ <div class="eyebrow">No false alarms</div>
+ <h2 id="t-ctl">Unmodified services, same test</h2>
+ <p>Yoin opened each service by name or path, exactly as an application would. None of them was rebuilt or instrumented.</p>
+ <div class="scroll"><table class="ctl"><thead><tr><th>Service</th><th>Yoin target</th><th>Median reply</th><th>Worst probe wait</th><th>Verdict</th></tr></thead><tbody id="controls"></tbody></table></div>
+</section>
+
+<footer><span id="provenance"></span><button id="save" type="button">Download this run (JSON)</button></footer>
 </main>
 <script>
-const data=/*DATA*/;
-const id=s=>document.getElementById(s), cfg=data[0], limit=cfg.budget_us*1000;
-const labels=['Work first','Reply first','Reset priority','Worker'];
-const reasons=[
- 'The server finishes its calculation before acknowledging the job.',
- 'The server acknowledges the job and keeps computing on the receiving thread.',
- 'The server resets to priority 10. A waiting caller can boost it again while it computes.',
- 'The server can receive new messages while the calculation runs on a separate thread at priority 10.'
-];
-const ms=n=>(n/1e6).toFixed(3)+' ms';
-const median=(rows,i)=>{const v=rows.map(r=>r[i]).sort((a,b)=>a-b);return (v[Math.floor((v.length-1)/2)]+v[Math.floor(v.length/2)])/2};
-const group=(d,p)=>d.samples.filter(r=>r[0]===p);
-const start=group(data[0],0),fast=group(data[1],0);
-id('meta').textContent='QNX 8.0 / QEMU · '+data.reduce((s,d)=>s+d.samples.length,0)+' trials';
-id('hook').textContent='Replying first cut the median reply from '+ms(median(start,2))+' to '+ms(median(fast,2))+'. The probe’s wait rose from '+ms(median(start,3))+' to '+ms(median(fast,3))+'.';
-id('title').textContent='Late wake-ups in '+cfg.trials+' trials per cell';
-id('caption').textContent='Select a cell to inspect its timings. The probe runs at priority '+cfg.probe+' with a '+cfg.budget_us/1000+' ms budget. “None” means only the first caller, at priority '+cfg.first+'.';
-const priorities=[...new Set(cfg.samples.map(r=>r[0]))];
-for(const p of priorities){const t=document.createElement('th');t.scope='col';t.textContent=p||'None';id('labels').append(t)}
-const scale=Math.max(limit*1.2,...data.flatMap(d=>priorities.flatMap(p=>[2,3,4].map(i=>median(group(d,p),i)))))*1.06;
-function choose(d,mode,p,rows,button){
- for(const b of document.querySelectorAll('td button'))b.setAttribute('aria-pressed',String(b===button));
- id('which').textContent='Checker '+d.checker+' → service '+d.server+' · medians';
- id('case').textContent=labels[mode]+' / '+(p?'Second caller at '+p:'One caller');
- id('bars').replaceChildren();
- for(const [title,k] of [['First reply',2],['Second reply',4],['Probe wait',3]]){
-   const val=median(rows,k),row=document.createElement('div');row.className='bar';
-   row.innerHTML='<span>'+title+'</span><div class="track"><i></i></div><b>'+(val?ms(val):'—')+'</b>';
-   const bar=row.querySelector('i');bar.style.width=100*val/scale+'%';
-   if(k===3){const mark=document.createElement('em');mark.style.left=100*limit/scale+'%';bar.after(mark);if(val>limit)bar.className='late'}
-   id('bars').append(row);
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const runs=data.runs, base=runs[0], limit=base.budget_us*1000;
+const C=Object.fromEntries(base.columns.map((c,i)=>[c,i]));
+const names={"reply-after-work":"Work, then reply","reply-first":"Reply, then work","reset":"Reply, reset priority, work","worker":"Reply, hand to a worker"};
+const code={"reply-after-work":"calculate();\nMsgReply(rcvid, …);","reply-first":"MsgReply(rcvid, …);\ncalculate();\n// still at the caller's P31","reset":"MsgReply(rcvid, …);\npthread_setschedprio(self, 10);\ncalculate();","worker":"MsgReply(rcvid, …);\nsem_post(&pending);\n// worker at P10 computes,\n// receiver stays free"};
+const glyph={inherited:"I",boost:"B",raised:"R",own:"O",other:"?",elsewhere:"?",unknown:"?"};
+const us=n=>n>=1e6?(n/1e6).toFixed(2)+' ms':Math.round(n/1e3)+' µs';
+const med=(rows,k)=>{const v=rows.map(r=>r[C[k]]).sort((a,b)=>a-b);return (v[(v.length-1)>>1]+v[v.length>>1])/2};
+const row=(d,p)=>d.samples.filter(r=>r[0]===p);
+const late=rows=>rows.filter(r=>r[C.probe_ns]>limit).length;
+const pr=[...new Set(base.samples.map(r=>r[0]))];
+const by=Object.fromEntries(runs.map(d=>[d.target,d]));
+
+// Header and hero, computed from the captures
+const t=data.target.split('\n')[0]||'QNX';
+$('meta').innerHTML=(t.match(/QNX \S+ (\S+)/)?'QNX '+t.split(' ')[2]:'QNX 8.0')+' · x86_64 QEMU/KVM · '+(data.target.match(/Processor/g)||[]).length+' CPUs<br>'+runs.reduce((s,d)=>s+d.samples.length,0)+' trials · probe P'+base.probe+' · budget '+us(limit);
+const good=row(by['reply-after-work'],0), bad=row(by['reply-first'],0);
+const speed=med(good,'reply_ns')/med(bad,'reply_ns');
+$('headline').innerHTML='The reply got <em>'+Math.round(speed)+'× faster</em>. Another task waited '+us(med(bad,'probe_ns'))+'.';
+$('lede').textContent='A recorder service started acknowledging first and checksumming afterwards. Every checksum still passed, and any latency test would approve the change. But on QNX the receiving thread keeps the caller’s priority after MsgReply, so a task at priority '+base.probe+' on the same CPU now waits for work no caller is waiting for.';
+const stat=(label,a,b,cls,note)=>'<div class="stat '+cls+'"><small>'+label+'</small><b>'+a+' → '+b+'</b><small>'+note+'</small></div>';
+$('stats').innerHTML=stat('Reply to the caller',us(med(good,'reply_ns')),us(med(bad,'reply_ns')),'','what a latency test sees')+stat('Wait for a P'+base.probe+' task',us(med(good,'probe_ns')),us(med(bad,'probe_ns')),'bad','what Yoin measures')+stat('Late probes',late(by['reply-after-work'].samples),late(by['reply-first'].samples),'bad','of '+by['reply-first'].samples.length+', whole sweep')+stat('Checker exit code',by['reply-after-work'].exit,by['reply-first'].exit,'bad','fails a CI job');
+
+// Timeline of one row
+let current={d:by['reply-first'],p:0};
+const cause=(d,p)=>d.rows.find(r=>r.priority===p);
+const explain={
+ inherited:(r,h)=>['Priority kept after MsgReply','Service thread '+h[C.tid]+' was still running at P'+h[C.prio]+', the priority of the request it had already answered. A receiving thread takes the sender’s priority, and replying does not give it back. The QNX guide calls running at the client’s priority after the work for that client is done incorrect.','Run the post-reply work on a worker at a chosen priority, or lower the priority right after replying.'],
+ boost:(r,h)=>['Server boost','Service thread '+h[C.tid]+' had dropped to P'+h[C.real]+', then a request at P'+r.priority+' arrived while no service thread was waiting in MsgReceive. The kernel raised the busy thread to P'+h[C.prio]+'. At equal FIFO priority the running work keeps the CPU.','Keep a thread receive-blocked (the QNX architecture guide calls a server without one poorly designed) and do the work elsewhere.'],
+ raised:(r,h)=>['Raised by another thread','Service thread '+h[C.tid]+' ran at P'+h[C.prio]+' above its P'+h[C.real]+', for example through mutex priority inheritance.',''],
+ own:(r,h)=>['Own priority','Service thread '+h[C.tid]+' runs at its own P'+h[C.prio]+', at or above the probe.',''],
+ other:()=>['Not the service','No service thread was ready ahead of the probe. Something else on the CPU delayed it.',''],
+};
+function show(d,p){
+ current={d,p};
+ for(const b of $('strategyTabs').children)b.setAttribute('aria-pressed',String(b.dataset.t===d.target));
+ for(const b of document.querySelectorAll('td button'))b.setAttribute('aria-pressed',String(b.dataset.t===d.target&&+b.dataset.p===p));
+ const rows=row(d,p), reply=med(rows,'reply_ns'), gap=med(rows,'gap_ns'), wait=med(rows,'probe_ns'), second=p?med(rows,'second_ns'):0;
+ const before=d.target==='reply-after-work';
+ const span=Math.max(limit*1.3,reply+gap+wait,second+reply)*1.08, x=v=>100*v/span+'%';
+ const seg=(cls,from,len,label)=>'<div class="seg '+cls+'" style="left:'+x(from)+';width:'+x(Math.max(len,span*.004))+'" title="'+label+'">'+(len>span*.12?label:'')+'</div>';
+ const lanes=[
+  ['Caller P'+d.first+' · CPU '+d.caller_cpu, seg('wait',0,reply,'waits for reply '+us(reply))],
+  ['Service · CPU '+d.cpu, (before?seg('work',0,reply,'checksum before reply'):'')+(wait>limit?seg('ring',reply+gap,wait,'still working at P'+(rows.find(r=>r[C.probe_ns]>limit)||rows[0])[C.prio]):'')+'<div class="mark" style="left:'+x(reply)+'"><i>reply</i></div>'],
+  ['Probe P'+d.probe+' · CPU '+d.cpu, seg(wait>limit?'late':'wait',reply+gap,wait,'waits '+us(wait))+'<div class="mark budget" style="left:'+x(reply+gap+limit)+'"><i>budget</i></div>']];
+ if(p)lanes.splice(1,0,['Second caller P'+p,seg(second>limit?'late':'wait',reply+gap,second,'waits '+us(second))]);
+ $('lanes').innerHTML=lanes.map(([l,h])=>'<div class="lane"><span>'+l+'</span><div class="track">'+h+'</div></div>').join('');
+ $('axis').innerHTML='<span>0</span><span>'+us(span/2)+'</span><span>'+us(span)+'</span>';
+ $('dots').innerHTML=rows.map(r=>'<i class="'+(r[C.probe_ns]>limit?'late':'')+'"></i>').join('');
+ $('dotsText').textContent=(p?'Second caller at P'+p:'One caller')+' · '+late(rows)+' of '+rows.length+' probes late · worst '+us(Math.max(...rows.map(r=>r[C.probe_ns])))+' · each bar is one trial';
+ const c=cause(d,p), h=rows.find(r=>r[C.probe_ns]>limit&&r[C.tid])||rows[0];
+ if(c.late&&explain[c.cause]){const [title,text,fix]=explain[c.cause](c,h);
+  $('why').className='why';$('why').innerHTML='<div class="eyebrow">'+names[d.target]+' · '+(p?'second caller P'+p:'one caller')+'</div><b>'+title+'</b><p>'+text+'</p>'+(fix?'<p><b style="display:inline">Fix: </b>'+fix+'</p>':'');
+ }else{
+  $('why').className='why ok';$('why').innerHTML='<div class="eyebrow">'+names[d.target]+' · '+(p?'second caller P'+p:'one caller')+'</div><b>Within budget</b><p>'+(before?'The caller waits for the checksum, which is the honest cost of the request. After the reply the CPU is free, so the probe runs within '+us(wait)+'.':d.target==='worker'?'The receiving thread answers at once and the checksum runs on a worker at P10, below the probe. The receiver stays free, so a second request never boosts the worker.':'No service thread was ahead of the probe when it was released.')+'</p>';
  }
- id('detail').textContent='Dashed line = probe budget. Median time from job submission to collecting the verified CRC was '+ms(median(rows,9))+'.';
- const levels=new Set(rows.map(r=>r[7]+' → '+r[8]));
- id('level').textContent=levels.size===1?[...levels][0]:'Mixed';
- id('why').textContent=reasons[mode];
- id('dots').replaceChildren();
- for(const r of rows){const t=document.createElement('i');t.title='Trial '+(r[1]+1)+' · '+ms(r[3])+' · priority '+r[7]+' → '+r[8];if(r[3]>limit)t.className='late';id('dots').append(t)}
- id('late').textContent=rows.filter(r=>r[3]>limit).length+' of '+rows.length+' late · worst wait '+ms(Math.max(...rows.map(r=>r[3])));
- id('evidence').textContent='The checker sampled thread '+d.tid+' before releasing the probe on CPU '+d.cpu+'. The verdict uses every probe wait. All CRCs were checked on QNX and on the host.';
- id('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download=d.name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
 }
-data.forEach((d,mode)=>{
- const tr=id('grid').insertRow(),th=document.createElement('th');th.scope='row';th.textContent=labels[mode];tr.append(th);
- for(const p of priorities){
-   const rows=group(d,p),n=rows.filter(r=>r[3]>limit).length,b=document.createElement('button');
-   b.textContent=n;b.className=n?'late':'';b.setAttribute('aria-label',labels[mode]+', second priority '+(p||'none')+', '+n+' late');
-   b.onclick=()=>choose(d,mode,p,rows,b);tr.insertCell().append(b);
- }
-});
-id('grid').rows[2].querySelectorAll('button')[priorities.length-1].click();
-</script></html>
+for(const d of runs){const b=document.createElement('button');b.type='button';b.dataset.t=d.target;b.textContent=names[d.target];b.onclick=()=>show(d,current.p);$('strategyTabs').append(b)}
+
+// Grid
+$('gridLede').textContent='Each cell is '+base.trials+' trials. A second caller arrives right after the reply, at the priority in the column header, while the probe runs at P'+base.probe+'. Select a cell to draw it above.';
+for(const p of pr){const th=document.createElement('th');th.scope='col';th.textContent=p?'P'+p:'one caller';$('gridHead').append(th)}
+for(const d of runs){
+ const tr=$('grid').insertRow(), th=document.createElement('th');th.scope='row';th.innerHTML=names[d.target]+'<small>exit '+d.exit+'</small>';tr.append(th);
+ for(const p of pr){const r=cause(d,p),b=document.createElement('button');b.type='button';b.dataset.t=d.target;b.dataset.p=p;
+  b.className=r.late?'late':'';b.innerHTML=r.late+(r.late?'<sup>'+glyph[r.cause]+'</sup>':'');
+  b.setAttribute('aria-label',names[d.target]+', '+(p?'second caller P'+p:'one caller')+', '+r.late+' late'+(r.late?', '+r.cause:''));
+  b.onclick=()=>{show(d,p);$('t-time').scrollIntoView({behavior:'smooth',block:'start'})};tr.insertCell().append(b)}
+}
+
+// Strategy cards
+$('cards').innerHTML=runs.map(d=>{const r=cause(d,0);return '<div class="card"><b style="color:'+(d.exit?'var(--seal)':'var(--calm)')+'">'+names[d.target]+'</b><br><small>reply '+us(med(row(d,0),'reply_ns'))+' · probe '+us(med(row(d,0),'probe_ns'))+'</small><pre>'+code[d.target]+'</pre></div>'}).join('');
+
+// Diagnosis checks
+const ex=data.extras, checks=[];
+if(ex['inherit-40']){const d=ex['inherit-40'],s=new Set(d.samples.map(r=>r[C.prio]));checks.push(['Raise the caller to P40','If the priority is inherited, the busy service thread must follow the caller. In '+d.samples.length+' of '+d.samples.length+' trials Yoin found service thread '+d.samples[0][C.tid]+' at P'+[...s].join(', P')+'.'])}
+if(ex.shift){const d=ex.shift,r=pr.filter(p=>p&&cause(d,p).late);checks.push(['Move the probe from P30 to P32','If server boost is the cause, late rows must start where the second caller reaches the probe’s priority. With the probe at P32, only '+(r.length?'P'+r.join(', P'):'no row')+' went late, instead of P30 to P32.'])}
+$('checks').innerHTML=checks.map(([a,b])=>'<div class="why ok"><b>'+a+'</b><p>'+b+'</p></div>').join('');
+
+// Unmodified services
+const ctl=ex.controls||[];
+$('controls').innerHTML=ctl.map(c=>'<tr><td>'+c.service+'</td><td><code>'+c.args.replace(/</g,'&lt;')+'</code></td><td>'+us(c.reply_us*1000)+'</td><td>'+us(c.max_probe_us*1000)+'</td><td><span class="ok-chip">'+(c.exit===0?'OK':'exit '+c.exit)+'</span></td></tr>').join('')||'<tr><td colspan="5">Run <code>make test</code> to add them.</td></tr>';
+
+$('provenance').textContent='Measured on QNX by the yoin checker in its own process. Checker and service PIDs differ in every capture; every checksum was verified on QNX and again on the host.';
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='yoin-run.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+show(by['reply-first'],0);
+</script>
+</html>

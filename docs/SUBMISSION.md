@@ -86,4 +86,4 @@ Trace analysers explain a timeline you already recorded. Schedulability tools ch
 | [scripts/yoin.py](../scripts/yoin.py) | Host-side validation, `compare` and the report. |
 | [scripts/run.py](../scripts/run.py), [session.py](../scripts/session.py) | The QEMU serial driver, the test suite and the gate. |
 | [docs/evidence](evidence/) | Raw JSON, guest exit codes, the console log and the target's `pidin info` from the published run. |
-| [tests/test_yoin.py](../tests/test_yoin.py) | 21 host tests, including tampering, cause rules and the audit regressions. |
+| [tests/test_yoin.py](../tests/test_yoin.py) | Host tests for tampering, cause rules, timing errors and increased misses at any priority. |

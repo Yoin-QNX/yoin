@@ -127,7 +127,7 @@ yoin /dev/my_resmgr --write 4096
 
 ## Fail a build on a timing regression
 
-Compare two captures on the host; this exits 1 when the second adds late probes:
+Compare two captures with the same trial count and settings. The comparison exits 1 if any row has more late probes, even when that row already had misses or another row improved. It also exits 1 if a passing run becomes unclear.
 
 ```bash
 python3 scripts/yoin.py compare docs/evidence/reply-after-work.json docs/evidence/reply-first.json

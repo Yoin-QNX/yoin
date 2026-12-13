@@ -167,6 +167,47 @@ class Causes(unittest.TestCase):
 
 
 class Compare(unittest.TestCase):
+    @staticmethod
+    def partial_run(counts):
+        """Combine matching trials in memory to exercise partly late rows."""
+        run, fast = capture("reply-first"), capture("worker")
+        for i, (priority, trial_id, *_) in enumerate(run["samples"]):
+            if priority in counts and trial_id >= counts[priority]:
+                run["samples"][i] = fast["samples"][i]
+        for row in run["rows"]:
+            row["late"] = counts.get(row["priority"], row["late"])
+        run["late"] = sum(r["late"] for r in run["rows"])
+        return yoin.validate(run)
+
+    def test_already_late_row_worsens_in_cli(self):
+        with TemporaryDirectory() as tmp:
+            before = Path(tmp) / "before.json"
+            before.write_text(json.dumps(self.partial_run({0: 1})))
+            for flags in ([], ["--markdown"]):
+                output = io.StringIO()
+                with self.subTest(flags=flags), contextlib.redirect_stdout(output):
+                    code = yoin.main(["compare", str(before), str(EVIDENCE / "reply-first.json"), *flags])
+                    self.assertEqual(code, 1)
+                    self.assertIn("REGRESSION", output.getvalue())
+                    self.assertIn("one caller (1/10 → 10/10)", output.getvalue())
+                    self.assertNotIn("New late rows", output.getvalue())
+
+    def test_one_more_miss_fails_even_if_total_improves(self):
+        before = self.partial_run({30: 1})
+        after = self.partial_run({30: 2, 32: 1})
+        self.assertLess(after["late"], before["late"])
+        result = yoin.compare(before, after)
+        self.assertTrue(result["regression"])
+        self.assertEqual(result["new_late"], [])
+        self.assertEqual(result["worsened"], [30])
+
+    def test_partial_improvement_and_unchanged_rows_pass(self):
+        after = self.partial_run({0: 1})
+        for before in (capture("reply-first"), after):
+            result = yoin.compare(before, after)
+            self.assertFalse(result["regression"])
+            self.assertEqual(result["fixed"], [])
+
     def test_regression_and_fix(self):
         base = capture("reply-after-work")
         bad = yoin.compare(base, capture("reply-first"))

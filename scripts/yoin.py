@@ -141,11 +141,17 @@ def compare(before, after):
     b, a = rows(before), rows(after)
     out = {"before": [describe_row(before, p) for p in b],
            "after": [describe_row(after, p) for p in a]}
-    out["new_late"] = [r["priority"] for r, o in zip(out["after"], out["before"])
-                       if r["late"] and not o["late"]]
-    out["fixed"] = [r["priority"] for r, o in zip(out["after"], out["before"])
-                    if o["late"] and not r["late"]]
-    out["regression"] = bool(out["new_late"]) or (after["exit"] == 3 and before["exit"] == 0)
+    # Equal trial counts make each row comparable. Improvements at another
+    # priority must never cancel out an increase here.
+    out.update(new_late=[], worsened=[], fixed=[])
+    for old, new in zip(out["before"], out["after"]):
+        if new["late"] > old["late"]:
+            key = "worsened" if old["late"] else "new_late"
+            out[key].append(new["priority"])
+        elif old["late"] and not new["late"]:
+            out["fixed"].append(new["priority"])
+    became_unclear = after["exit"] == 3 and before["exit"] == 0
+    out["regression"] = bool(out["new_late"] or out["worsened"]) or became_unclear
     return out
 
 
@@ -182,6 +188,12 @@ def compare_text(c, before, markdown=False):
     summary += f"; probe {b0['probe_us']:.0f} → {a0['probe_us']:.0f} µs."
     if c["new_late"]:
         summary += " New late rows: " + ", ".join(label(p) for p in c["new_late"]) + "."
+    if c["worsened"]:
+        changes = [
+            f"{label(new['priority'])} ({old['late']}/{old['trials']} → {new['late']}/{new['trials']})"
+            for old, new in zip(c["before"], c["after"]) if new["priority"] in c["worsened"]
+        ]
+        summary += " More late probes for " + ", ".join(changes) + "."
     lines += ["", summary]
     return "\n".join(lines)
 
